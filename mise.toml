@@ -2,7 +2,7 @@
 arbitre = "3.1.0"
 betterleaks = "2.0.3"
 dprint = "latest"
-elixir = "1.19.5-otp-28"
+elixir = "1.20.5"
 erlang = "28"
 "github:crate-ci/committed" = "latest"
 hk = "2.17.0"

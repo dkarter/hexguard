@@ -1,8 +1,13 @@
 [tools]
+arbitre = "3.1.0"
+betterleaks = "2.0.3"
 dprint = "latest"
 elixir = "1.19.5-otp-28"
 erlang = "28"
 "github:crate-ci/committed" = "latest"
-gitleaks = "latest"
-lefthook = "latest"
+hk = "2.17.0"
+shellcheck = "0.12.0"
 task = "latest"
+
+[hooks]
+postinstall = "hk install --mise"

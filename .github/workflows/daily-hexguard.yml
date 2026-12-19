@@ -20,10 +20,7 @@ on:
         default: false
         type: boolean
 
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+permissions: {}
 
 concurrency:
   group: hexguard-daily
@@ -31,6 +28,10 @@ concurrency:
 
 jobs:
   hexguard:
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -43,12 +44,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        # Hexguard pushes its upgrade branch with git, so the checkout keeps the token.
+        # arbitre ignore=artipacked
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           fetch-depth: 0
 
       - name: Setup toolchain with mise
-        uses: jdx/mise-action@6d1e696aa24c1aa1bcc1adea0212707c71ab78a8 # v3
+        uses: jdx/mise-action@6d1e696aa24c1aa1bcc1adea0212707c71ab78a8 # v3.6.1
         with:
           tool_versions: |
             erlang 28.3
@@ -56,7 +59,12 @@ jobs:
           install: true
 
       - name: Pull restricted opencode image
-        run: docker pull ghcr.io/anomalyco/opencode
+        # Hexguard runs the untagged image name, so pull the pinned digest and tag it.
+        env:
+          OPENCODE_IMAGE: ghcr.io/anomalyco/opencode:latest@sha256:de0dcdfb45b47080f9c01770cdd1c7af514cc2fb3dcd6cc3253b792fadb92dfa
+        run: |
+          docker pull "$OPENCODE_IMAGE"
+          docker tag "$OPENCODE_IMAGE" ghcr.io/anomalyco/opencode:latest
 
       - name: Install dependencies
         run: mix deps.get
